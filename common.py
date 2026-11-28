@@ -17,16 +17,13 @@ import numpy as np
 from PIL import Image
 import rimo_storage.cache
 from huggingface_hub import hf_hub_download
-from timm.models import create_model
-from timm.data import resolve_data_config
-from timm.data.transforms_factory import create_transform
 from transformers import AutoProcessor, AutoTokenizer, CLIPVisionModelWithProjection, CLIPTextModelWithProjection, pipeline
 
 import torch
 import diffusers
 
 # assert torch.__version__ == '2.11.0+cu130'
-assert diffusers.__version__ == '0.42.0'
+# assert diffusers.__version__ == '0.42.0'
 
 
 此处 = Path(__file__).parent
@@ -197,6 +194,9 @@ def yolo_world(图像名: str, 类名: Iterable) -> tuple:
 
 @lru_cache()
 def _Kaloscope_2_model():
+    from timm.models import create_model
+    from timm.data import resolve_data_config
+    from timm.data.transforms_factory import create_transform
     sys.path.append('S:/lsnet-test')
     from model import lsnet_artist
 

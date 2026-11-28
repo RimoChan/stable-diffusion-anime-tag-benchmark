@@ -173,14 +173,29 @@ def pipeline0(model_type, path, vae_path) -> 超StableDiffusionKDiffusionPipelin
         pipe.to("cuda")
         return pipe
     elif model_type == 'moss-image':
-        pipe = DiffusionPipeline.from_pretrained(
-            path,
-            custom_pipeline="pipeline_moss_image",
-            trust_remote_code=True,
-            torch_dtype={"default": torch.bfloat16, "vae": torch.float32},
-        )
+        if 'MOSS-Image-heal' in str(path):
+            pipe = DiffusionPipeline.from_pretrained(
+                "R:/models/MOSS-Image-SFT",
+                custom_pipeline="pipeline_moss_image",
+                trust_remote_code=True,
+                transformer=None,
+                torch_dtype=torch.bfloat16,
+            )
+            import importlib
+            MOSSImageTransformer = importlib.import_module(type(pipe).__module__).MOSSImageTransformer
+            pipe.transformer = MOSSImageTransformer.from_pretrained(
+                path, subfolder="transformer", torch_dtype=torch.bfloat16
+            )
+        else:
+            pipe = DiffusionPipeline.from_pretrained(
+                path,
+                custom_pipeline="pipeline_moss_image",
+                trust_remote_code=True,
+                torch_dtype={"default": torch.bfloat16, "vae": torch.float32},
+            )
         pipe.scheduler = type(pipe.scheduler).from_config(pipe.scheduler.config)
-        pipe.enable_model_cpu_offload()
+        pipe.to("cuda")
+        # pipe.enable_model_cpu_offload()
         return pipe
     elif model_type == 'flux2klein':
         pipe = Flux2KleinPipeline.from_pretrained(path, torch_dtype=torch.bfloat16)
